@@ -12,9 +12,9 @@ Três páginas: visão geral dos grupos, comportamento ao longo do tempo e rotas
 
 📄 [Dashboard completo em PDF](dashboard/dashboard_segmentacao_clientes.pdf)
 
-![Página 1: visão geral dos grupos](docs/img/pagina1.png)
-![Página 2: comportamento ao longo do tempo](docs/img/pagina2.png)
-![Página 3: rotas por grupo](docs/img/pagina3.png)
+![Página 1: visão geral dos grupos](docs/img/pagina1_ckb.png)
+![Página 2: comportamento ao longo do tempo](docs/img/pagina2_ckb.png)
+![Página 3: rotas por grupo](docs/img/pagina3_ckb.png)
 
 ## Principais achados
 
