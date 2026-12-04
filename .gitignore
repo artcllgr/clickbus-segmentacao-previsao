@@ -1,0 +1,18 @@
+# Dados: grandes demais e material do desafio (ficam só no computador)
+data/
+
+# Arquivo do Power BI: carrega os dados dentro. O dashboard vai em PDF e imagens.
+*.pbix
+*.pbit
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema e editores
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+~$*
