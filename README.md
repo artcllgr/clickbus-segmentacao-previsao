@@ -1,4 +1,4 @@
-# Segmentação de clientes: ClickBus
+# ClickBus: segmentação e previsão de clientes
 
 Separei 581 mil clientes de uma plataforma de venda de passagens de ônibus em **7 grupos de comportamento** e montei um dashboard em Power BI que mostra quanto cada grupo vale, como comprou ao longo do tempo e quais rotas prefere. Depois, criei modelos que preveem **quem vai comprar nos próximos 7 e 30 dias** e **qual trecho cada cliente deve comprar**, testados mês a mês no futuro, como seriam usados na empresa. Tudo para o time de Growth decidir onde agir.
 
