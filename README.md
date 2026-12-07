@@ -1,10 +1,10 @@
 # Segmentação de clientes: ClickBus
 
-Separei 581 mil clientes de uma plataforma de venda de passagens de ônibus em **7 grupos de comportamento** e montei um dashboard em Power BI que mostra quanto cada grupo vale, como comprou ao longo do tempo e quais rotas prefere. Tudo para o time de Growth decidir onde agir.
+Separei 581 mil clientes de uma plataforma de venda de passagens de ônibus em **7 grupos de comportamento** e montei um dashboard em Power BI que mostra quanto cada grupo vale, como comprou ao longo do tempo e quais rotas prefere. Depois, criei modelos que preveem **quem vai comprar nos próximos 7 e 30 dias** e **qual trecho cada cliente deve comprar**, testados mês a mês no futuro, como seriam usados na empresa. Tudo para o time de Growth decidir onde agir.
 
 > **Projeto de portfólio.** Usa a base de compras do desafio ClickBus (FIAP). Não é material oficial da ClickBus. O dashboard foi desenhado como se fosse uma entrega interna, mas as análises e decisões são minhas. A base é anonimizada na origem: clientes, locais e viações vêm como códigos.
 
-**Ferramentas:** Python (csv, sqlite3), SQL (SQLite), Power BI (modelo, DAX e visual), Pillow (fundos do dashboard).
+**Ferramentas:** Python (csv, sqlite3, pandas, scikit-learn), SQL (SQLite), Power BI (modelo, DAX e visual), Pillow (fundos do dashboard).
 
 ## Dashboard
 
@@ -23,6 +23,22 @@ Três páginas: visão geral dos grupos, comportamento ao longo do tempo e rotas
 - **Poucos clientes valem muito.** Os *Campeões* (2,5% dos clientes) trazem 14% da receita, com 21 compras e R$ 2.835 por cliente.
 - **302 clientes parecem revendedores ou agências.** Com 100 compras ou mais, cada um vale em média R$ 32 mil. Eles compram a rota "Local 0051 → Local 0001" quase 5 vezes mais que a média dos clientes (índice 4,96). Pedem atendimento à parte, como conta empresarial.
 - **Comprar uma vez só é o padrão.** 53% dos clientes fizeram uma única compra, então o primeiro retorno é o ponto crítico da jornada.
+
+## Previsão: quem vai comprar e para onde
+
+Para cada 1º de mês, montei uma "foto" de cada cliente usando só o passado e conferi o que ele fez depois. Os modelos foram testados em 12 meses seguidos (abr/2023 a mar/2024), sempre treinados só com dados anteriores ao mês de teste, e comparados com regras simples que a empresa usaria sem modelo.
+
+| Pergunta | Resultado do modelo | Melhor regra simples |
+|---|---|---|
+| Quem compra nos próximos 30 dias? | Os 10% com maior nota concentram **61%** dos compradores do mês | 57% |
+| Quem compra nos próximos 7 dias? | Os 10% com maior nota concentram **69%** dos compradores da semana | 65% |
+| Qual o próximo trecho? | Acerta na 1ª tentativa em **36%** e entre as 3 primeiras em **60%** | 30% e 58% |
+
+- **As chances são confiáveis:** quando o modelo diz 18%, cerca de 17% compram. Isso permite estimar quantas vendas uma campanha vai gerar. Para abril/2024, o modelo espera cerca de **16 mil clientes da base comprando**.
+- **Campeões e Fiéis** são 8,7% dos clientes, mas devem gerar 53% das compras do mês seguinte.
+- **O que não funcionou:** prever o dia exato da próxima compra. O erro ficou quase igual ao de chutar a mediana, então o "quando" é dado em janelas de 7, 30 e 90 dias.
+
+Detalhes, tabelas e limitações no [relatório de previsão](docs/06_relatorio_previsao.md). O arquivo com a previsão dos 50 mil clientes com maior chance de compra fica fora do GitHub.
 
 ## Os 7 grupos
 
@@ -47,6 +63,9 @@ Cada cliente cai em um único grupo, avaliado na ordem da tabela. Os prazos vêm
 | 3 | `src/03_criar_grupos.py` | Aplica as regras dos 7 grupos e confere as contagens. | [grupos](docs/03_relatorio_grupos.md) |
 | 4 | `src/04_tabelas_dashboard.py` | Gera as tabelas por mês e por rota para o Power BI. | [tabelas](docs/04_relatorio_tabelas_dashboard.md) |
 | 5 | Power BI | Modelo estrela com 4 tabelas, 14 medidas DAX e 3 páginas. | [guia do dashboard](docs/05_guia_power_bi.md) |
+| 6 | `src/05_previsao_recompra.py` | Fotos mensais dos clientes, teste em 12 meses e modelos de compra em 7, 30 e 90 dias. | [previsão](docs/06_relatorio_previsao.md) |
+| 7 | `src/06_previsao_trecho.py` | Rotas candidatas de cada cliente e modelo que escolhe a mais provável. | [previsão](docs/06_relatorio_previsao.md) |
+| 8 | `src/07_gerar_previsoes.py` | Aplica os modelos em 02/04/2024 e gera o arquivo de previsões. | [previsão](docs/06_relatorio_previsao.md) |
 
 Os fundos das páginas são gerados por código (`dashboard/gerar_fundos.py`), com a posição exata de cada visual.
 
@@ -68,19 +87,25 @@ python src/01_carregar_e_limpar.py data/bruto/df_t.csv
 python src/02_metricas_por_cliente.py
 python src/03_criar_grupos.py
 python src/04_tabelas_dashboard.py
+
+pip install -r requirements.txt
+python src/05_previsao_recompra.py   # cerca de 30 min
+python src/06_previsao_trecho.py     # cerca de 20 min
+python src/07_gerar_previsoes.py
 ```
 
-Os scripts usam só a biblioteca padrão do Python (testados no 3.13). Os CSVs para o Power BI saem em `data/powerbi/`. Para gerar os fundos do dashboard: `pip install -r requirements.txt` e `python dashboard/gerar_fundos.py`.
+Os passos 1 a 4 usam só a biblioteca padrão do Python (testados no 3.13). Os CSVs para o Power BI saem em `data/powerbi/` e as previsões em `data/previsao/`. Os passos de previsão usam pandas, pyarrow e scikit-learn. Para gerar os fundos do dashboard: `python dashboard/gerar_fundos.py`.
 
 ## Estrutura
 
 ```
-src/          scripts dos passos 1 a 4
-docs/         relatórios de cada passo e guia do Power BI
+src/          scripts da segmentação (01 a 04) e da previsão (05 a 07, prev_comum.py)
+docs/         relatórios de cada passo, guia do Power BI e resultados dos testes (docs/resultados)
 dashboard/    PDF do dashboard, fundos das páginas e posições dos visuais
 data/         banco SQLite e CSVs (fora do GitHub)
 ```
 
 ## Próximos passos
 
-O desafio original tem mais duas partes, de previsão: estimar se um cliente vai comprar de novo e qual trecho ele deve comprar. Elas entram como uma segunda fase deste projeto.
+- Levar as previsões para o Power BI (página com a lista de prioridade e as rotas mais prováveis).
+- Com os nomes reais dos locais, usar distância, região e eventos locais na previsão do trecho.
