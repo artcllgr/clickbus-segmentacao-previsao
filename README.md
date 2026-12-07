@@ -78,24 +78,6 @@ Os fundos das páginas são gerados por código (`dashboard/gerar_fundos.py`), c
 - **Passagem de volta.** Antes de 2020, quase nenhuma compra tem volta registrada, o que parece mudança no registro, e não no comportamento.
 - **Receita histórica.** A receita por grupo soma todo o período (set/2013 a abr/2024), não um ano específico.
 
-## Como reproduzir
-
-A base não está no repositório (630 MB, e é material do desafio). Com o CSV em mãos:
-
-```bash
-python src/01_carregar_e_limpar.py data/bruto/df_t.csv
-python src/02_metricas_por_cliente.py
-python src/03_criar_grupos.py
-python src/04_tabelas_dashboard.py
-
-pip install -r requirements.txt
-python src/05_previsao_recompra.py   # cerca de 30 min
-python src/06_previsao_trecho.py     # cerca de 20 min
-python src/07_gerar_previsoes.py
-```
-
-Os passos 1 a 4 usam só a biblioteca padrão do Python (testados no 3.13). Os CSVs para o Power BI saem em `data/powerbi/` e as previsões em `data/previsao/`. Os passos de previsão usam pandas, pyarrow e scikit-learn. Para gerar os fundos do dashboard: `python dashboard/gerar_fundos.py`.
-
 ## Estrutura
 
 ```
